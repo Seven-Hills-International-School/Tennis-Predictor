@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tennis Predictor</title>
+<style>
+body { font: 16px system-ui; background: #edf4ef; color: #173c2b; max-width: 860px; margin: 35px auto; padding: 16px; }
+section, form { background: white; padding: 22px; margin: 16px 0; border-radius: 12px; }
+select, button { font: inherit; padding: 10px; margin: 5px; max-width: 100%; }
+button { background: #175f43; color: white; border: 0; border-radius: 6px; cursor: pointer; }
+.bar { display: flex; overflow: hidden; border-radius: 6px; height: 28px; background: #e4e9e5; }
+.a { background: #21865b; } .b { background: #6a75ae; }
+img { width: 100%; } small { color: #52665a; }
+</style>
+</head>
+<body>
+<h1>Tennis match predictor</h1>
+<p>Choose two players and a court surface.</p>
+<form method="post">
+<label>Player A <select name="a">
+{% for player in players %}
+<option {% if player == a %}selected{% endif %}>{{ player }}</option>
+{% endfor %}
+</select></label>
+<label>Player B <select name="b">
+{% for player in players %}
+<option {% if player == b %}selected{% endif %}>{{ player }}</option>
+{% endfor %}
+</select></label>
+<label>Surface <select name="surface">
+{% for court in ["Hard", "Clay", "Grass"] %}
+<option {% if court == surface %}selected{% endif %}>{{ court }}</option>
+{% endfor %}
+</select></label>
+<button>Predict</button>
+<p>{{ error }}</p>
+</form>
+
+{% if result %}
+<section>
+<h2>Predicted winner: {% if result[0] > result[1] %}{{ a }}{% elif result[1] > result[0] %}{{ b }}{% else %}Too close to call{% endif %}</h2>
+<p>{{ a }}: {{ result[0] }}% &nbsp; | &nbsp; {{ b }}: {{ result[1] }}%</p>
+<div class="bar"><div class="a" style="width: {{ result[0] }}%"></div><div class="b" style="width: {{ result[1] }}%"></div></div>
+<p>Latest dataset ranks: {{ ranks[a]|int }} vs {{ ranks[b]|int }}</p>
+<h3>Historical results on {{ surface }}</h3>
+{% for name, wins, losses in [(a, result[2], result[3]), (b, result[4], result[5])] %}
+<p>{{ name }}: {{ wins }} wins / {{ losses }} losses</p>
+{% if wins + losses > 0 %}
+<div class="bar"><div class="a" style="width: {{ 100*wins/(wins+losses) }}%"></div><div class="b" style="width: {{ 100*losses/(wins+losses) }}%"></div></div>
+{% endif %}
+{% endfor %}
+<h3>Head-to-head (all surfaces)</h3>
+<p>{{ a }} {{ result[6] }} — {{ result[7] }} {{ b }}</p>
+{% if result[6] + result[7] > 0 %}
+<div class="bar"><div class="a" style="width: {{ 100*result[6]/(result[6]+result[7]) }}%"></div><div class="b" style="width: {{ 100*result[7]/(result[6]+result[7]) }}%"></div></div>
+{% endif %}
+<small>Historical records and model estimates, not guaranteed outcomes. Green = A (or wins); purple = B (or losses).</small>
+</section>
+{% endif %}
+<section><h2>How the model works</h2><img src="/chart/feature_importance.png" alt="Feature importance"><img src="/chart/decision_tree.png" alt="Decision tree"></section>
+</body></html>
